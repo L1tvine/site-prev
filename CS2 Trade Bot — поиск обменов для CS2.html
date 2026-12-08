@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS2 Trade Bot — поиск обменов для CS2</title>
+<meta name="claude:search" content="Лендинг Telegram-бота CS2 Trade Bot для обмена скинами Counter-Strike 2. Показывает, как выставить предметы из инвентаря Steam, найти трейдеров, сравнить цены и купить Premium. Фиолетово-оранжевый градиент, светлая и тёмная темы.">
+<style>
+:root{
+  --bg:#f4f0fa;--bg2:#eae3f5;--card:#ffffff;--text:#1e1828;--text2:#5a4a6e;--muted:#6f5f8c;
+  --line:#ddd0ec;--g1:#b84aff;--g2:#ff9a44;--gold:#ffd700;--ok:#2ed573;
+  --shadow:0 1px 2px rgba(90,60,120,.08),0 8px 24px rgba(90,60,120,.12);
+}
+:root[data-theme="dark"]{
+  --bg:#0d0b12;--bg2:#1a1625;--card:#241f30;--text:#f0eaff;--text2:#b8a9d4;--muted:#9a8bb8;
+  --line:#362c4a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.6);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d0b12;--bg2:#1a1625;--card:#241f30;--text:#f0eaff;--text2:#b8a9d4;--muted:#9a8bb8;
+    --line:#362c4a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.6);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;transition:background .3s}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--g1);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.grad{background:linear-gradient(120deg,var(--g1),var(--g2))}
+.gtext{background:linear-gradient(120deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px 0}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px}
+.logo i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-style:normal;color:#fff}
+.nav-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.nav-r a.l{font-size:14px;font-weight:600;color:var(--text2);padding:8px 12px;border-radius:30px}
+.nav-r a.l:hover{background:var(--bg2)}
+.theme{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;box-shadow:var(--shadow)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:20px;border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:#fff;transition:transform .2s,box-shadow .2s}
+.btn.p{background:linear-gradient(105deg,var(--g1),var(--g2));box-shadow:0 6px 20px rgba(184,74,255,.35)}
+.btn.s{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn:hover{transform:translateY(-2px)}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 72px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{font-size:18px;color:var(--text2);margin:20px 0 28px;max-width:46ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero small{display:block;margin-top:16px;color:var(--muted);font-size:13px}
+
+.langs{display:flex;background:var(--bg2);border-radius:30px;padding:3px;gap:2px}
+.langs button{border:0;background:transparent;color:var(--text2);font:inherit;font-size:13px;font-weight:700;padding:7px 11px;border-radius:30px;cursor:pointer}
+.langs button.on{background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff}
+/* phone mock — the memorable element */
+.phone{background:var(--card);border:1px solid var(--line);border-radius:40px;padding:14px;box-shadow:var(--shadow),0 0 60px rgba(184,74,255,.18);max-width:340px;margin:0 auto;width:100%}
+.ph-head{border-radius:28px;padding:16px;display:flex;gap:12px;align-items:center;color:#fff;position:relative}
+.av{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font-size:24px;position:relative}
+.av::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--ok);border:2px solid #fff}
+.ph-head b{display:block;font-size:16px}
+.pill{display:inline-block;background:rgba(0,0,0,.22);border-radius:30px;padding:3px 10px;font-size:12px;font-weight:600;margin-top:4px}
+.ph-val{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border-radius:16px;padding:10px 14px;margin:12px 0;font-size:13px;font-weight:600;color:var(--text2)}
+.ph-val b{font-size:17px}
+.item{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.ico{width:46px;height:46px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.item span{font-size:13px;font-weight:700;flex:1;min-width:0}
+.item em{font-style:normal;font-size:12px;font-weight:700;color:var(--g1)}
+.r1{color:#ff4757}.r2{color:#ec4899}.r3{color:#a855f7}
+
+section{padding:64px 0}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.01em;margin-bottom:12px}
+.sub{color:var(--text2);max-width:56ch;margin-bottom:36px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:var(--shadow)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;margin-bottom:16px;background:linear-gradient(120deg,var(--g1),var(--g2))}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--text2);font-size:15px}
+
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.feat{display:flex;gap:16px;align-items:flex-start}
+.feat .ico{width:48px;height:48px;background:var(--bg2);font-size:22px}
+
+.prem{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;border-radius:36px;padding:36px;background:linear-gradient(135deg,rgba(184,74,255,.12),rgba(255,154,68,.12));border:1px solid var(--line)}
+.prem h2 .gold{color:var(--gold);text-shadow:0 0 14px rgba(255,215,0,.6)}
+.prem ul{list-style:none;display:grid;gap:12px;margin:18px 0 0}
+.prem li{display:flex;gap:10px;font-weight:600;font-size:15px}
+.prem li::before{content:"★";color:var(--gold)}
+.price{background:var(--card);border-radius:28px;padding:28px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow)}
+.price .big{font-size:44px;font-weight:800}
+.price p{color:var(--muted);font-size:14px;margin:6px 0 18px}
+.btn.gold{background:linear-gradient(135deg,#ffd700,#f59e0b);color:#1e293b;width:100%}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 22px;margin-bottom:12px}
+summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--g1);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--text2);margin-top:10px;font-size:15px}
+
+.final{text-align:center;border-radius:40px;padding:56px 24px;color:#fff;box-shadow:0 12px 40px rgba(184,74,255,.35)}
+.final h2{margin-bottom:10px}
+.final p{opacity:.92;margin-bottom:24px}
+.final .btn{background:#fff;color:#1e1828}
+footer{padding:36px 0 48px;color:var(--muted);font-size:13px;text-align:center}
+
+@media(max-width:820px){
+  .hero,.prem{grid-template-columns:1fr}
+  .steps,.feats{grid-template-columns:1fr}
+  .hero{padding-top:28px}
+  .nav-r a.l{display:none}
+  .prem{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#top"><i class="grad">🎮</i>CS2 Trade Bot</a>
+    <div class="nav-r">
+      <a class="l" href="#how">Как это работает</a>
+      <a class="l" href="#premium">Premium</a>
+      <a class="l" href="#faq">Вопросы</a>
+      <div class="langs" id="curs" role="group" aria-label="Currency"><button data-c="rub">₽</button><button data-c="eur">€</button><button data-c="usd">$</button></div>
+      <div class="langs" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="de">DE</button></div>
+      <button class="theme" id="theme" aria-label="Сменить тему">🌙</button>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <h1>Меняйте скины CS2 быстрее и безопаснее</h1>
+      <p class="lead">Выберите предметы из инвентаря Steam, опубликуйте обмен и найдите трейдеров прямо в Telegram. Цены подтягиваются сами.</p>
+      <div class="cta">
+        <a class="btn p" href="https://t.me/TradeSwapCS2_BOT" id="open1" target="_blank" rel="noopener">Открыть в Telegram</a>
+        <a class="btn s" href="#how">Как это работает</a>
+      </div>
+      <small>Бесплатно. Обмен идёт через ваш Trade URL, мы не храним доступ к аккаунту Steam.</small>
+    </div>
+    <div class="phone" aria-label="Пример интерфейса приложения">
+      <div class="ph-head grad">
+        <div class="av">🎮</div>
+        <div><b>@skin_trader</b><span class="pill">Онлайн, в поиске</span></div>
+      </div>
+      <div class="ph-val"><span>Стоимость трейда</span><b class="gtext" data-rub="12480">12 480 ₽</b></div>
+      <div class="item"><div class="ico">🔪</div><span class="r1">Karambit | Fade</span><em data-rub="9800">9 800 ₽</em></div>
+      <div class="item"><div class="ico">🔫</div><span class="r2">AK-47 | Redline</span><em data-rub="1900">1 900 ₽</em></div>
+      <div class="item"><div class="ico">🎯</div><span class="r3">AWP | Asiimov</span><em data-rub="780">780 ₽</em></div>
+    </div>
+  </header>
+
+  <section id="how">
+    <h2>Три шага до обмена</h2>
+    <p class="sub">Всё делается в мини-приложении внутри Telegram, ничего устанавливать не нужно.</p>
+    <div class="steps">
+      <div class="card step"><h3>Добавьте Trade URL</h3><p>Вставьте ссылку для обменов из Steam. Мы загрузим ваш инвентарь и найдём Steam ID.</p></div>
+      <div class="card step"><h3>Выберите предметы</h3><p>Отметьте скины, которые хотите обменять, и напишите, что ищете взамен.</p></div>
+      <div class="card step"><h3>Опубликуйте</h3><p>Ваш обмен появится в поиске. Другие трейдеры напишут вам в Telegram или пришлют оффер в Steam.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Что внутри</h2>
+    <p class="sub">Инструменты, которые нужны для честного обмена.</p>
+    <div class="feats">
+      <div class="card feat"><div class="ico">📦</div><div><h3>Ваш инвентарь</h3><p>Все предметы из Steam с поиском по названию, редкостью и ценой.</p></div></div>
+      <div class="card feat"><div class="ico">💰</div><div><h3>Цены трёх площадок</h3><p>Steam Market, Buff163 и CSFloat. Переключайтесь одним нажатием.</p></div></div>
+      <div class="card feat"><div class="ico">🔎</div><div><h3>Float, паттерн, стикеры</h3><p>Откройте карточку предмета и проверьте Float, Paint Seed и наклейки.</p></div></div>
+      <div class="card feat"><div class="ico">⭐</div><div><h3>Избранные трейдеры</h3><p>Сохраняйте надёжных партнёров и возвращайтесь к ним в один клик.</p></div></div>
+      <div class="card feat"><div class="ico">🌍</div><div><h3>Три языка и валюты</h3><p>Русский, украинский и английский. Цены в рублях, гривнах или долларах.</p></div></div>
+      <div class="card feat"><div class="ico">🌗</div><div><h3>Светлая и тёмная темы</h3><p>Интерфейс подстраивается под вас днём и ночью.</p></div></div>
+    </div>
+  </section>
+
+  <section id="premium">
+    <div class="prem">
+      <div>
+        <h2><span class="gold">Premium</span> на 30 дней</h2>
+        <p class="sub" style="margin-bottom:0">Больше времени и больше внимания к вашему обмену.</p>
+        <ul>
+          <li>Золотой ник в профиле и поиске</li>
+          <li>Обмен висит 7 дней вместо 24 часов</li>
+          <li>Приоритет в выдаче поиска</li>
+        </ul>
+      </div>
+      <div class="price">
+        <div class="big gtext">1.99 USDT</div>
+        <p>или 200 Telegram Stars</p>
+        <a class="btn gold" href="https://t.me/TradeSwapCS2_BOT" id="open2" target="_blank" rel="noopener">Купить в приложении</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Частые вопросы</h2>
+    <p class="sub">Коротко о главном.</p>
+    <details><summary>Нужен ли мне пароль от Steam?</summary><p>Нет. Для обмена нужна только ссылка Trade URL, она не даёт доступа к аккаунту.</p></details>
+    <details><summary>Сколько времени висит мой обмен?</summary><p>24 часа для обычных пользователей и 7 дней с Premium. После этого поиск выключается сам, его можно запустить снова.</p></details>
+    <details><summary>Откуда берутся цены?</summary><p>Из Steam Market, Buff163 и CSFloat. Выберите источник над инвентарём, и цены пересчитаются.</p></details>
+    <details><summary>Как активируется Premium?</summary><p>После оплаты отправьте скриншот чека администратору и укажите свой Telegram ID. Premium включается вручную в течение 24 часов.</p></details>
+  </section>
+
+  <section>
+    <div class="final grad">
+      <h2>Готовы найти обмен?</h2>
+      <p>Откройте бота в Telegram и опубликуйте первый трейд за пару минут.</p>
+      <a class="btn" href="https://t.me/TradeSwapCS2_BOT" id="open3" target="_blank" rel="noopener">Открыть в Telegram</a>
+    </div>
+  </section>
+  <footer>© CS2 Trade Bot. Проект не связан с Valve Corporation. Counter-Strike и Steam — товарные знаки Valve.</footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme');
+  var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  try{var s=localStorage.getItem('theme');if(s)dark=s==='dark';}catch(e){}
+  function apply(){root.setAttribute('data-theme',dark?'dark':'light');btn.textContent=dark?'☀️':'🌙';}
+  apply();
+  btn.addEventListener('click',function(){dark=!dark;apply();try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}});
+})();
+</script>
+<script>
+(function(){
+  var T=[
+  ["Как это работает","How it works","So funktioniert’s"],
+  ["Вопросы","FAQ","Fragen"],
+  ["Меняйте скины CS2 быстрее и безопаснее","Trade CS2 skins faster and safer","CS2-Skins schneller und sicherer tauschen"],
+  ["Выберите предметы из инвентаря Steam, опубликуйте обмен и найдите трейдеров прямо в Telegram. Цены подтягиваются сами.","Pick items from your Steam inventory, publish a trade and find traders right in Telegram. Prices update automatically.","Wähle Items aus deinem Steam-Inventar, veröffentliche einen Tausch und finde Trader direkt in Telegram. Preise werden automatisch geladen."],
+  ["Открыть в Telegram","Open in Telegram","In Telegram öffnen"],
+  ["Бесплатно. Обмен идёт через ваш Trade URL, мы не храним доступ к аккаунту Steam.","Free to use. Trades go through your Trade URL, and we never store access to your Steam account.","Kostenlos. Der Tausch läuft über deine Trade-URL, wir speichern keinen Zugriff auf dein Steam-Konto."],
+  ["Онлайн, в поиске","Online, looking to trade","Online, auf der Suche"],
+  ["Стоимость трейда","Trade value","Tauschwert"],
+  ["Три шага до обмена","Three steps to a trade","Drei Schritte zum Tausch"],
+  ["Всё делается в мини-приложении внутри Telegram, ничего устанавливать не нужно.","Everything happens in a mini app inside Telegram. Nothing to install.","Alles läuft in einer Mini-App in Telegram. Du musst nichts installieren."],
+  ["Добавьте Trade URL","Add your Trade URL","Trade-URL hinzufügen"],
+  ["Вставьте ссылку для обменов из Steam. Мы загрузим ваш инвентарь и найдём Steam ID.","Paste your Steam trade link. We load your inventory and find your Steam ID.","Füge deinen Steam-Tauschlink ein. Wir laden dein Inventar und finden deine Steam-ID."],
+  ["Выберите предметы","Choose items","Items auswählen"],
+  ["Отметьте скины, которые хотите обменять, и напишите, что ищете взамен.","Mark the skins you want to trade and write what you are looking for in return.","Markiere die Skins, die du tauschen willst, und schreibe, was du dafür suchst."],
+  ["Опубликуйте","Publish","Veröffentlichen"],
+  ["Ваш обмен появится в поиске. Другие трейдеры напишут вам в Telegram или пришлют оффер в Steam.","Your trade shows up in search. Other traders message you in Telegram or send an offer on Steam.","Dein Tausch erscheint in der Suche. Andere Trader schreiben dir in Telegram oder schicken ein Angebot auf Steam."],
+  ["Что внутри","What’s inside","Was drinsteckt"],
+  ["Инструменты, которые нужны для честного обмена.","The tools you need for a fair trade.","Die Werkzeuge für einen fairen Tausch."],
+  ["Ваш инвентарь","Your inventory","Dein Inventar"],
+  ["Все предметы из Steam с поиском по названию, редкостью и ценой.","All your Steam items, with search by name, rarity and price.","Alle Steam-Items mit Suche nach Name, Seltenheit und Preis."],
+  ["Цены трёх площадок","Prices from three markets","Preise von drei Märkten"],
+  ["Steam Market, Buff163 и CSFloat. Переключайтесь одним нажатием.","Steam Market, Buff163 and CSFloat. Switch with one tap.","Steam Market, Buff163 und CSFloat. Wechsel mit einem Tipp."],
+  ["Float, паттерн, стикеры","Float, pattern, stickers","Float, Muster, Sticker"],
+  ["Откройте карточку предмета и проверьте Float, Paint Seed и наклейки.","Open an item card to check its Float, Paint Seed and stickers.","Öffne die Item-Karte und prüfe Float, Paint Seed und Sticker."],
+  ["Избранные трейдеры","Favorite traders","Favoriten-Trader"],
+  ["Сохраняйте надёжных партнёров и возвращайтесь к ним в один клик.","Save reliable partners and get back to them in one click.","Speichere zuverlässige Partner und finde sie mit einem Klick wieder."],
+  ["Три языка и валюты","Three languages and currencies","Drei Sprachen und Währungen"],
+  ["Русский, украинский и английский. Цены в рублях, гривнах или долларах.","Russian, Ukrainian and English. Prices in rubles, hryvnias or dollars.","Russisch, Ukrainisch und Englisch. Preise in Rubel, Hrywnja oder Dollar."],
+  ["Светлая и тёмная темы","Light and dark themes","Helles und dunkles Design"],
+  ["Интерфейс подстраивается под вас днём и ночью.","The interface adapts to you, day and night.","Die Oberfläche passt sich dir an, bei Tag und bei Nacht."],
+  ["на 30 дней","for 30 days","für 30 Tage"],
+  ["Больше времени и больше внимания к вашему обмену.","More time and more attention for your trade.","Mehr Zeit und mehr Aufmerksamkeit für deinen Tausch."],
+  ["Золотой ник в профиле и поиске","Gold nickname in your profile and in search","Goldener Nickname im Profil und in der Suche"],
+  ["Обмен висит 7 дней вместо 24 часов","Your trade stays up for 7 days instead of 24 hours","Dein Tausch bleibt 7 Tage statt 24 Stunden online"],
+  ["Приоритет в выдаче поиска","Priority in search results","Vorrang in den Suchergebnissen"],
+  ["или 200 Telegram Stars","or 200 Telegram Stars","oder 200 Telegram Stars"],
+  ["Купить в приложении","Buy in the app","In der App kaufen"],
+  ["Частые вопросы","Frequently asked questions","Häufige Fragen"],
+  ["Коротко о главном.","The essentials, in short.","Das Wichtigste in Kürze."],
+  ["Нужен ли мне пароль от Steam?","Do I need my Steam password?","Brauche ich mein Steam-Passwort?"],
+  ["Нет. Для обмена нужна только ссылка Trade URL, она не даёт доступа к аккаунту.","No. You only need your Trade URL, which gives no access to your account.","Nein. Du brauchst nur deine Trade-URL, sie gibt keinen Zugriff auf dein Konto."],
+  ["Сколько времени висит мой обмен?","How long does my trade stay up?","Wie lange bleibt mein Tausch online?"],
+  ["24 часа для обычных пользователей и 7 дней с Premium. После этого поиск выключается сам, его можно запустить снова.","24 hours for regular users and 7 days with Premium. After that the search switches off by itself, and you can start it again.","24 Stunden für normale Nutzer und 7 Tage mit Premium. Danach endet die Suche automatisch, du kannst sie erneut starten."],
+  ["Откуда берутся цены?","Where do the prices come from?","Woher kommen die Preise?"],
+  ["Из Steam Market, Buff163 и CSFloat. Выберите источник над инвентарём, и цены пересчитаются.","From Steam Market, Buff163 and CSFloat. Pick a source above your inventory and prices are recalculated.","Von Steam Market, Buff163 und CSFloat. Wähle oberhalb des Inventars eine Quelle, dann werden die Preise neu berechnet."],
+  ["Как активируется Premium?","How is Premium activated?","Wie wird Premium aktiviert?"],
+  ["После оплаты отправьте скриншот чека администратору и укажите свой Telegram ID. Premium включается вручную в течение 24 часов.","After paying, send the receipt screenshot to the admin and include your Telegram ID. Premium is switched on manually within 24 hours.","Sende nach der Zahlung einen Screenshot des Belegs an den Admin und nenne deine Telegram-ID. Premium wird innerhalb von 24 Stunden manuell aktiviert."],
+  ["Готовы найти обмен?","Ready to find a trade?","Bereit für deinen ersten Tausch?"],
+  ["Откройте бота в Telegram и опубликуйте первый трейд за пару минут.","Open the bot in Telegram and publish your first trade in a couple of minutes.","Öffne den Bot in Telegram und veröffentliche deinen ersten Tausch in wenigen Minuten."],
+  ["© CS2 Trade Bot. Проект не связан с Valve Corporation. Counter-Strike и Steam — товарные знаки Valve.","© CS2 Trade Bot. Not affiliated with Valve Corporation. Counter-Strike and Steam are trademarks of Valve.","© CS2 Trade Bot. Nicht mit der Valve Corporation verbunden. Counter-Strike und Steam sind Marken von Valve."]
+  ];
+  var L=['ru','en','de'],map={},nodes=[];
+  T.forEach(function(r){map[r[0]]=r;});
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){var k=n.nodeValue.trim();if(map[k])nodes.push([n,k,n.nodeValue.match(/^\s*/)[0],n.nodeValue.match(/\s*$/)[0]]);}
+  var titles={ru:"CS2 Trade Bot — поиск обменов для CS2",en:"CS2 Trade Bot — find CS2 skin trades",de:"CS2 Trade Bot — CS2-Skins tauschen"};
+  var themeLbl={ru:"Сменить тему",en:"Switch theme",de:"Design wechseln"};
+  var btns=document.querySelectorAll('.langs button');
+  function setLang(l){
+    var i=L.indexOf(l);if(i<0){l='ru';i=0;}
+    nodes.forEach(function(x){x[0].nodeValue=x[2]+map[x[1]][i]+x[3];});
+    document.documentElement.lang=l;document.title=titles[l];
+    document.getElementById('theme').setAttribute('aria-label',themeLbl[l]);
+    btns.forEach(function(b){b.classList.toggle('on',b.dataset.l===l);});
+    try{localStorage.setItem('lang',l);}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l);});});
+  var start=null;
+  try{start=localStorage.getItem('lang');}catch(e){}
+  if(!start){var nl=(navigator.language||'ru').slice(0,2);start=nl==='de'?'de':(nl==='ru'||nl==='uk'||nl==='be')?'ru':'en';}
+  setLang(start);
+})();
+</script>
+<script>
+(function(){
+  var R={rub:{k:1,s:'₽',d:0},eur:{k:0.0095,s:'€',d:1},usd:{k:0.011,s:'$',d:1}};
+  var els=document.querySelectorAll('[data-rub]'),btns=document.querySelectorAll('#curs button');
+  function fmt(v,c){var x=(v*R[c].k).toFixed(R[c].d);var p=x.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');return p.join('.')+' '+R[c].s;}
+  function setCur(c){
+    if(!R[c])c='rub';
+    els.forEach(function(e){e.textContent=fmt(parseFloat(e.dataset.rub),c);});
+    btns.forEach(function(b){b.classList.toggle('on',b.dataset.c===c);});
+    try{localStorage.setItem('cur',c);}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){setCur(b.dataset.c);});});
+  var s=null;try{s=localStorage.getItem('cur');}catch(e){}
+  if(!s){var nl=(navigator.language||'ru').slice(0,2);s=nl==='ru'?'rub':nl==='de'?'eur':'usd';}
+  setCur(s);
+})();
+</script>
+</body>
+</html>
